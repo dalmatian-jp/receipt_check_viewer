@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}viewer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="home-link" href="{{ url_for('index') }}">viewer</a>
+      <span> / </span>
+      <a class="all-sentences-link" href="{{ url_for('all_sentences_page') }}">All Sentences</a>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', filename='condition_popover.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}viewer{% endblock %}
+{% block content %}
+<h1>Title Viewer</h1>
+<p class="meta">{{ visible_titles }} / {{ total_titles }} titles, {{ visible_sentences }} / {{ total_sentences }} sentences</p>
+
+<form class="search-form" method="get">
+  <input type="search" name="q" value="{{ query }}" placeholder="title / chapter / part / section を検索">
+  <button type="submit">Search</button>
+</form>
+
+{% if not title_groups %}
+<p class="empty">該当する title がありません。</p>
+{% endif %}
+
+{% for chapter in title_groups %}
+<section class="title-source-card">
+  <h2>{{ chapter.name }}</h2>
+  <p class="meta">{{ chapter.title_total }} titles / {{ chapter.sentence_total }} sentences</p>
+
+  {% for part in chapter.parts %}
+  <section class="title-source-card">
+    <h2>{{ part.name }}</h2>
+    <p class="meta">{{ part.title_total }} titles / {{ part.sentence_total }} sentences</p>
+
+    {% for section in part.sections %}
+    <section class="title-source-card">
+      <h2>{{ section.name }}</h2>
+      <p class="meta">{{ section.title_total }} titles / {{ section.sentence_total }} sentences</p>
+      <ul class="title-list">
+        {% for row in section.title_rows %}
+        <li>
+          <div>
+            <a href="{{ url_for('title_page', title_name=row.title) }}">{{ row.item_title }}</a>
+            {% if row.item_title != row.title %}
+            <div class="meta">{{ row.title }}</div>
+            {% endif %}
+          </div>
+          <span class="count">{{ row.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

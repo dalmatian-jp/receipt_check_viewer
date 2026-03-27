@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ title_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('index') }}">Home</a>
+  <span>/</span>
+  <a href="{{ url_for('title_page', title_name=title_name) }}">{{ title_name }}</a>
+  <span>/ {{ sentence_id }}</span>
+</div>
+
+<section class="sentence-card">
+  <h1>{{ title_name }}</h1>
+  <p class="meta">{{ sentence_id }}</p>
+
+  <h2 class="sentence-subtitle">Original</h2>
+  <div class="sentence-original-text">{{ original_sentence }}</div>
+
+  <h2 class="sentence-subtitle">Masked</h2>
+  <p class="hint">source_span が見つかった箇所をハイライトしています。</p>
+  <div class="sentence-full">
+    {% for segment in sentence_segments %}
+      {% if segment.is_hit %}
+      <span class="source-hit">
+        {{ segment.text }}
+        <div class="condition-popover">
+          <strong>Conditions</strong>
+          <ul>
+            {% for cond in segment.conditions %}
+            <li>
+              <span class="cond-id">{{ cond.id or '(no-id)' }}</span>
+              <span class="cond-type">{{ cond.type or 'unknown' }}</span>
+              <div class="cond-text">{{ cond.text }}</div>
+              {% if cond.note %}
+              <div class="cond-sub">{{ cond.note }}</div>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </span>
+      {% else %}
+      {{ segment.text }}
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="detail-results">
+  <h2>Result Details</h2>
+  <p class="meta">{{ payload_count }} results</p>
+
+  {% if not payloads %}
+  <p class="empty">結果がありません。</p>
+  {% endif %}
+
+  {% for payload in payloads %}
+  <article class="detail-result">
+    <div class="result-header">
+      <span class="result-index">Result {{ loop.index }}</span>
+      <span class="result-status status-{{ payload.status }}">{{ payload.status }}</span>
+    </div>
+
+    {% if payload.error %}
+    <div class="result-error">{{ payload.error }}</div>
+    {% endif %}
+
+    <div class="detail-block">
+      <h3>Conditions</h3>
+      {% if payload.conditions %}
+      <ul class="condition-list">
+        {% for cond in payload.conditions %}
+        <li>
+          <div class="cond-head">
+            <span class="cond-id">{{ cond.id or '(no-id)' }}</span>
+            <span class="cond-type">{{ cond.type or 'unknown' }}</span>
+          </div>
+          <div class="cond-text">{{ cond.text }}</div>
+          {% if cond.note %}
+          <div class="cond-sub"><span class="cond-label">note:</span> {{ cond.note }}</div>
+          {% endif %}
+          {% if cond.source_span %}
+          <div class="cond-sub"><span class="cond-label">source_span:</span> {{ cond.source_span }}</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">なし</p>
+      {% endif %}
+    </div>
+
+    <div class="detail-block">
+      <h3>Derived</h3>
+      {% if payload.derived %}
+      <ul class="derived-list">
+        {% for item in payload.derived %}
+        <li>
+          <strong>{{ item.id or '(no-id)' }}</strong>
+          {% if item.label %} / {{ item.label }}{% endif %}
+          <div class="cond-text">{{ item.logic }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">なし</p>
+      {% endif %}
+    </div>
+
+    <div class="detail-block">
+      <h3>Formulas</h3>
+      <ul class="formula-list">
+        <li><span class="cond-label">scope:</span> {{ payload.formulas.scope or 'なし' }}</li>
+        <li><span class="cond-label">eligibility:</span> {{ payload.formulas.eligibility or 'なし' }}</li>
+        <li><span class="cond-label">frequency_limit:</span> {{ payload.formulas.frequency_limit or 'なし' }}</li>
+      </ul>
+    </div>
+
+    <details class="raw-json">
+      <summary>Raw JSON</summary>
+      <pre class="json-pre">{{ payload.content }}</pre>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

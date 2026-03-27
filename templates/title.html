@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ title_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('index') }}">Home</a>
+  {% if title_hierarchy %}
+    {% for label in title_hierarchy.breadcrumb_labels %}
+    <span>/ {{ label }}</span>
+    {% endfor %}
+    {% if title_hierarchy.item_title and title_hierarchy.item_title != title_name %}
+    <span>/ {{ title_hierarchy.item_title }}</span>
+    {% endif %}
+  {% endif %}
+</div>
+
+<h1>{{ title_name }}</h1>
+<p class="meta">{{ sentence_count }} sentences</p>
+
+{% if title_source_link or title_notes or title_notifications %}
+<div class="title-source-grid">
+  {% if title_source_link %}
+  <section class="title-source-card">
+    <h2>Source</h2>
+    <a class="source-page-link" href="{{ title_source_link.href }}" target="_blank" rel="noreferrer">{{ title_source_link.label }}</a>
+  </section>
+  {% endif %}
+
+  {% if title_notes %}
+  <section class="title-source-card">
+    <h2>Note</h2>
+    <ul class="title-source-list">
+      {% for text in title_notes %}
+      <li><div class="title-source-text">{{ text }}</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if title_notifications %}
+  <section class="title-source-card">
+    <h2>Notification</h2>
+    <ul class="title-source-list">
+      {% for text in title_notifications %}
+      <li><div class="title-source-text">{{ text }}</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+<ul class="sentence-list">
+  {% for item in items %}
+  <li class="sentence-item{% if not item.has_result %} no-result{% endif %}">
+    <div class="sentence-row">
+      <div class="sentence-main">
+        <a class="sentence-link" href="{{ url_for('sentence_page', sentence_id=item.sentence_id) }}">
+          <div class="sentence-label">Original</div>
+          <div class="sentence-original-text">{{ item.original_sentence }}</div>
+          <div class="sentence-label">Masked</div>
+          <div class="sentence-text sentence-with-spans">
+            {% for segment in item.sentence_segments %}
+              {% if segment.is_hit %}
+              <span class="source-hit">
+                {{ segment.text }}
+                <div class="condition-popover">
+                  <strong>Conditions</strong>
+                  <ul>
+                    {% for cond in segment.conditions %}
+                    <li>
+                      <span class="cond-id">{{ cond.id or '(no-id)' }}</span>
+                      <span class="cond-type">{{ cond.type or 'unknown' }}</span>
+                      <div class="cond-text">{{ cond.text }}</div>
+                      {% if cond.note %}
+                      <div class="cond-sub">{{ cond.note }}</div>
+                      {% endif %}
+                    </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </span>
+              {% else %}
+              {{ segment.text }}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </a>
+        <a class="detail-link" href="{{ url_for('sentence_page', sentence_id=item.sentence_id) }}">詳細を見る</a>
+      </div>
+      <span class="badge">{{ item.result_count }} results</span>
+    </div>
+
+    {% if item.results %}
+    <details class="inline-detail-results">
+      <summary>Result Details</summary>
+      <div class="inline-results-body">
+        {% for payload in item.results %}
+        <section class="result-panel">
+          <div class="result-header">
+            <span class="result-index">Result {{ loop.index }}</span>
+            <span class="result-status status-{{ payload.status }}">{{ payload.status }}</span>
+          </div>
+          {% if payload.error %}
+          <div class="result-error">{{ payload.error }}</div>
+          {% endif %}
+          <pre class="json-pre">{{ payload.content }}</pre>
+        </section>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
